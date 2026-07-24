@@ -1,30 +1,49 @@
-def tambah(a, b):
+from typing import Callable
+
+
+def tambah(a: float, b: float) -> float:
     return a + b
 
-def kurang(a, b):
+
+def kurang(a: float, b: float) -> float:
     return a - b
 
-def kali(a, b):
+
+def kali(a: float, b: float) -> float:
     return a * b
 
-def bagi(a, b):
+
+def bagi(a: float, b: float) -> float:
     if b == 0:
         raise ValueError("Tidak bisa membagi dengan nol")
     return a / b
 
-def pangkat(a, b):
+
+def pangkat(a: float, b: float) -> float:
     return a ** b
 
-def tampilkan_menu():
+
+OPERASI: dict[str, tuple[str, str, Callable[[float, float], float]]] = {
+    "1": ("Tambah", "+", tambah),
+    "2": ("Kurang", "-", kurang),
+    "3": ("Kali", "*", kali),
+    "4": ("Bagi", "/", bagi),
+    "5": ("Pangkat", "^", pangkat),
+}
+
+
+def tampilkan_menu() -> None:
     print("\n=== KALKULATOR SEDERHANA ===")
-    print("1. Tambah")
-    print("2. Kurang")
-    print("3. Kali")
-    print("4. Bagi")
-    print("5. Pangkat")
+    for kode, (nama, _, _) in OPERASI.items():
+        print(f"{kode}. {nama}")
     print("6. Keluar")
 
-def main():
+
+def baca_angka(prompt: str) -> float:
+    return float(input(prompt))
+
+
+def main() -> None:
     while True:
         tampilkan_menu()
         pilihan = input("Pilih operasi (1-6): ")
@@ -33,30 +52,24 @@ def main():
             print("Terima kasih! Program selesai.")
             break
 
-        if pilihan not in ("1", "2", "3", "4", "5"):
+        if pilihan not in OPERASI:
             print("Pilihan tidak valid. Coba lagi.")
             continue
 
         try:
-            a = float(input("Masukkan angka pertama: "))
-            b = float(input("Masukkan angka kedua: "))
+            a = baca_angka("Masukkan angka pertama: ")
+            b = baca_angka("Masukkan angka kedua: ")
         except ValueError:
             print("Input tidak valid. Masukkan angka.")
             continue
 
-        if pilihan == "1":
-            print(f"Hasil: {a} + {b} = {tambah(a, b)}")
-        elif pilihan == "2":
-            print(f"Hasil: {a} - {b} = {kurang(a, b)}")
-        elif pilihan == "3":
-            print(f"Hasil: {a} * {b} = {kali(a, b)}")
-        elif pilihan == "4":
-            try:
-                print(f"Hasil: {a} / {b} = {bagi(a, b)}")
-            except ValueError as e:
-                print(f"Error: {e}")
-        elif pilihan == "5":
-            print(f"Hasil: {a} ^ {b} = {pangkat(a, b)}")
+        nama, simbol, operasi = OPERASI[pilihan]
+        try:
+            hasil = operasi(a, b)
+            print(f"Hasil: {a} {simbol} {b} = {hasil}")
+        except ValueError as e:
+            print(f"Error: {e}")
+
 
 if __name__ == "__main__":
     main()
